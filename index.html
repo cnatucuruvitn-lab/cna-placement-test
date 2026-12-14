@@ -90,7 +90,7 @@ const WR=[
 const SP=["Tell us about yourself: your work or studies, and what you like doing in your free time.","Describe a challenge you faced recently and explain how you dealt with it. What would you do differently now?"];
 
 let steps,i,res,end,tick,locked,recs,recStream,mr,ans,stuName,writingData,curAudio;
-const TO="",ENDPOINT="https://script.google.com/macros/s/AKfycbwG7uHQ1wS8J9ZjYG5zFJnltoPIQhrTjfEcDzjKSHzHTKEjoB6vNUqjAKfCPgcgMe9K/exec";
+const ENDPOINT="https://script.google.com/macros/s/AKfycbwG7uHQ1wS8J9ZjYG5zFJnltoPIQhrTjfEcDzjKSHzHTKEjoB6vNUqjAKfCPgcgMe9K/exec";
 
 const isAudioFile=src=>typeof src==="string"&&(/^(data:audio\/[a-z0-9.+-]+;base64,|https?:\/\/|\.{0,2}\/)/i.test(src)||/\.(mp3|wav|ogg|m4a|webm)(\?.*)?$/i.test(src));
 
@@ -303,9 +303,6 @@ await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text
 st.textContent="Submitted. Your results and recordings were sent to the school. You can close this page."}
 catch(e){st.innerHTML='Sending failed. <button id="rt">Try again</button>';$("#rt").onclick=()=>send(timeUp)}}
 
-function bindMail(){$("#em").onclick=()=>{const a=document.createElement("a");a.href="mailto:"+TO+"?subject="+encodeURIComponent("Placement test: "+stuName+" ("+level()+")")+"&body="+encodeURIComponent(report());a.target="_blank";document.body.appendChild(a);a.click();a.remove()};
-$("#cp").onclick=async()=>{const b=$("#cp");try{await navigator.clipboard.writeText(report());b.textContent="Copied"}catch(e){b.textContent="Copy not available"}}}
-
 function level(){
   let lv="Below A1";
   for(const v of LV){const [c,t]=res[v];if(t&&c/t>=.5)lv=v;else break}
@@ -325,7 +322,7 @@ function finish(timeUp){
   <p><b>Writing (${writingData.words} words)</b><br><span class="mute">${writingData.prompt}</span></p>
   <div class="box">${esc(writingData.text||"No text written.")}</div>
   ${recs.map((r,k)=>`<p><b>Recording ${k+1}</b><br><span class="mute">${r.p}</span></p><audio controls src="${r.url}"></audio>`).join("")||"<p class='mute'>No speaking recordings were made.</p>"}
-  <h2>Sending to the school</h2>
+  <h2>Sending to the school</h2><p id="sd"></p></div>`;setTimeout(()=>send(timeUp),1500)},timeUp?300:0);
 }
 intro();
 </script>
