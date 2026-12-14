@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>English Placement Test (CEFR)</title>
-<meta name="claude:search" content="Online English placement test following the CEFR levels A1 to C2. Students answer random multiple-choice questions, listen to audio, and record up to two spoken answers with the microphone. A 45-minute countdown timer sits at the top and locks the test when it reaches zero. At the end the student emails the results and answer key to the school. Styled in red and navy for CNA Idiomas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap">
 <style>
-:root{--bg:#f6f4f4;--card:#fff;--ink:#1f2330;--mute:#636a78;--line:#e3dede;--acc:#d4001a;--accfg:#fff;--bad:#b00016;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121318;--card:#1c1e26;--ink:#f1f1f4;--mute:#a4a8b5;--line:#33363f;--acc:#ff4d5e;--accfg:#12131a;--bad:#ff8a8a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121318;--card:#1c1e26;--ink:#f1f1f4;--mute:#a4a8b5;--line:#33363f;--acc:#ff4d5e;--accfg:#12131a;--bad:#ff8a8a;color-scheme:dark}
+:root{--bg:#f6f4f4;--card:#fff;--ink:#1f2330;--mute:#636a78;--line:#e3dede;--acc:#d4001a;--accfg:#fff;--bad:#b00016;--ok:#157347;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121318;--card:#1c1e26;--ink:#f1f1f4;--mute:#a4a8b5;--line:#33363f;--acc:#ff4d5e;--accfg:#12131a;--bad:#ff8a8a;--ok:#5cd69d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121318;--card:#1c1e26;--ink:#f1f1f4;--mute:#a4a8b5;--line:#33363f;--acc:#ff4d5e;--accfg:#12131a;--bad:#ff8a8a;--ok:#5cd69d;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -38,8 +37,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .lvl{font-size:4rem;font-weight:800;line-height:1;color:var(--acc);margin:4px 0 8px}
 table{border-collapse:collapse;width:100%;margin:14px 0}
 td{padding:7px 4px;border-bottom:1px solid var(--line)}
-audio{width:100%;margin:6px 0 14px}input{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:4px}
+audio{width:100%;margin:6px 0 14px}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:4px}
+textarea{min-height:210px;resize:vertical;line-height:1.6}
+.wc{font-size:.92rem;font-weight:700;margin-top:6px;color:var(--mute)}
+.wc.ok{color:var(--ok)}
 .rec{color:var(--bad);font-weight:600}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;white-space:pre-wrap;font-size:.95rem}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}}
 </style>
 </head>
@@ -47,8 +51,10 @@ audio{width:100%;margin:6px 0 14px}input{font:inherit;width:100%;padding:10px 12
 <header id="hd"><b><span class="wm">CNA</span>English Placement Test</b><span id="timer" role="timer" aria-label="Time remaining">45:00</span></header>
 <main id="app"></main>
 <script>
-const $=s=>document.querySelector(s),app=$("#app"),LV=["A1","A2","B1","B2","C1","C2"],TOTAL=45*60000;
+const $=s=>document.querySelector(s),app=$("#app"),LV=["A1","A2","B1","B2","C1","C2"],TOTAL=45*60000,MIN_WORDS=140;
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+
 // [level, question, [correct, wrong, wrong]]
 const G=[
 ["A1","She ___ a teacher.",["is","are","am"]],["A1","___ you from Brazil?",["Are","Is","Do"]],["A1","I have two ___.",["brothers","brother","a brothers"]],["A1","What time ___ you get up?",["do","does","are"]],
@@ -57,36 +63,96 @@ const G=[
 ["B2","I wish I ___ more time to study.",["had","have","would have"]],["B2","He denied ___ the window.",["breaking","to break","break"]],["B2","By next June, she ___ here for ten years.",["will have worked","will work","is working"]],["B2","Hardly ___ the office when the phone rang.",["had he left","he had left","he left"]],
 ["C1","Had I known about the delay, I ___ earlier.",["would have left","would leave","had left"]],["C1","The board insisted that the report ___ revised.",["be","was","is"]],["C1","Not only ___ late, but he also forgot the documents.",["did he arrive","he arrived","he did arrive"]],["C1","It’s high time we ___ a decision.",["made","make","will make"]],
 ["C2","The minister’s remarks were deliberately ___, leaving room for several interpretations.",["equivocal","unequivocal","explicit"]],["C2","Little did they ___ that the deal was about to collapse.",["realise","realised","realising"]],["C2","His argument, though elegant, was ultimately ___: it rested on a false premise.",["specious","spacious","special"]],["C2","She managed to ___ the angry crowd with a single, well-judged remark.",["placate","replicate","implicate"]]];
-// [level, audio text, question, [correct, wrong, wrong]]
+
+// [level, audio_file_path, fallback_script, question, [correct, wrong, wrong]]
 const Li=[
-["A1","Hello, my name is Anna. I am twenty years old and I live in London.","Where does Anna live?",["In London","In Paris","In Rome"]],["A1","I have a dog. His name is Max. He is brown and very small.","What colour is Max?",["Brown","Black","White"]],
-["A2","Excuse me, what time does the next train to Manchester leave? At ten forty. But you need platform four.","Which platform is the train on?",["Four","Ten","Forty"]],["A2","On Saturday I usually go shopping with my sister, and then we have lunch in a small café near the park.","What do they do after shopping?",["They have lunch","They go to the park","They go home"]],
-["B1","I was going to take the bus to work, but there was a strike, so I decided to cycle instead. It took longer than usual, but it was good exercise.","Why did he cycle?",["The buses were not running","He wanted to be faster","His bike was new"]],["B1","I’d like to book a table for Friday at eight, please. Actually, could we make it half past eight? My friend’s train arrives late.","Why does she change the time?",["A friend’s train is late","The restaurant is full","She has to work"]],
-["B2","Although the new software promised to save time, most employees found it confusing at first, and productivity actually dropped during the first month.","What happened in the first month?",["Productivity fell","Work became faster","Staff loved the software"]],["B2","The museum, which was due to reopen in March, has been delayed until autumn because of unexpected structural problems discovered during the renovation.","Why was the reopening delayed?",["Building problems were found","There was no money","Staff were on strike"]],
-["C1","While critics praised the novel’s ambition, many readers felt its fragmented structure undermined the emotional impact the author was clearly striving for.","What was the readers’ main complaint?",["The structure weakened the emotional effect","The book was too short","The ambition was missing"]],["C1","The minister conceded that the reforms had been rushed, but insisted that delaying them any longer would have been far more damaging.","What is the minister’s position?",["Rushed, but waiting would have been worse","The reforms were perfect","The reforms should be cancelled"]]];
+["A1","audios/a1-1.mp3","Hello, my name is Anna. I am twenty years old and I live in London.","Where does Anna live?",["In London","In Paris","In Rome"]],
+["A1","audios/a1-2.mp3","I have a dog. His name is Max. He is brown and very small.","What colour is Max?",["Brown","Black","White"]],
+["A2","audios/a2-1.mp3","Excuse me, what time does the next train to Manchester leave? At ten forty. But you need platform four.","Which platform is the train on?",["Four","Ten","Forty"]],
+["A2","audios/a2-2.mp3","On Saturday I usually go shopping with my sister, and then we have lunch in a small café near the park.","What do they do after shopping?",["They have lunch","They go to the park","They go home"]],
+["B1","audios/b1-1.mp3","I was going to take the bus to work, but there was a strike, so I decided to cycle instead. It took longer than usual, but it was good exercise.","Why did he cycle?",["The buses were not running","He wanted to be faster","His bike was new"]],
+["B1","audios/b1-2.mp3","I’d like to book a table for Friday at eight, please. Actually, could we make it half past eight? My friend’s train arrives late.","Why does she change the time?",["A friend’s train is late","The restaurant is full","She has to work"]],
+["B2","audios/b2-1.mp3","Although the new software promised to save time, most employees found it confusing at first, and productivity actually dropped during the first month.","What happened in the first month?",["Productivity fell","Work became faster","Staff loved the software"]],
+["B2","audios/b2-2.mp3","The museum, which was due to reopen in March, has been delayed until autumn because of unexpected structural problems discovered during the renovation.","Why was the reopening delayed?",["Building problems were found","There was no money","Staff were on strike"]],
+["C1","audios/c1-1.mp3","While critics praised the novel’s ambition, many readers felt its fragmented structure undermined the emotional impact the author was clearly striving for.","What was the readers’ main complaint?",["The structure weakened the emotional effect","The book was too short","The ambition was missing"]],
+["C1","audios/c1-2.mp3","The minister conceded that the reforms had been rushed, but insisted that delaying them any longer would have been far more damaging.","What is the minister’s position?",["Rushed, but waiting would have been worse","The reforms were perfect","The reforms should be cancelled"]]
+];
+
+// Writing prompts (random 1 per test, minimum 140 words)
+const WR=[
+"Some people believe that working or studying from home is more productive than going to an office or school every day. Do you agree or disagree? Give reasons and examples from your own experience.",
+"Describe a trip, event, or experience that changed the way you see the world. Explain what happened and why it was meaningful to you.",
+"Technology has changed how people communicate and build relationships. Discuss the main advantages and disadvantages of social media in modern life.",
+"Imagine you could live in another country for one year. Which country would you choose, what would you do there, and what challenges do you think you would face?",
+"Many cities are trying to reduce the number of private cars in their centres. What are the benefits and drawbacks of this idea for residents and local businesses?"
+];
+
 const SP=["Tell us about yourself: your work or studies, and what you like doing in your free time.","Describe a challenge you faced recently and explain how you dealt with it. What would you do differently now?"];
 
-let steps,i,res,end,tick,locked,recs,recStream,mr,ans,stuName;const TO="",ENDPOINT="https://script.google.com/macros/s/AKfycbwG7uHQ1wS8J9ZjYG5zFJnltoPIQhrTjfEcDzjKSHzHTKEjoB6vNUqjAKfCPgcgMe9K/exec";
+let steps,i,res,end,tick,locked,recs,recStream,mr,ans,stuName,writingData,curAudio;
+const TO="",ENDPOINT="https://script.google.com/macros/s/AKfycbwG7uHQ1wS8J9ZjYG5zFJnltoPIQhrTjfEcDzjKSHzHTKEjoB6vNUqjAKfCPgcgMe9K/exec";
+
+const isAudioFile=src=>typeof src==="string"&&(/^(data:audio\/[a-z0-9.+-]+;base64,|https?:\/\/|\.{0,2}\/)/i.test(src)||/\.(mp3|wav|ogg|m4a|webm)(\?.*)?$/i.test(src));
+
+function getEnglishVoice(){
+  if(!("speechSynthesis" in window))return null;
+  const voices=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang));
+  if(!voices.length)return null;
+  const preferred=[
+    /Google US English/i,
+    /Google UK English Female/i,
+    /Google UK English Male/i,
+    /Microsoft .*(Natural|Online)/i,
+    /Samantha|Daniel|Karen|Moira|Oliver/i
+  ];
+  for(const rx of preferred){
+    const found=voices.find(v=>rx.test(v.name));
+    if(found)return found;
+  }
+  return voices.find(v=>/^en[-_](US|GB)/i.test(v.lang))||voices[0];
+}
+
+if("speechSynthesis" in window){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+}
+
+function showEmergencyScript(boxEl,scriptText,reason){
+  if(!boxEl)return;
+  if(!scriptText||isAudioFile(scriptText)){
+    boxEl.innerHTML=`<div class="box"><p class="rec" style="margin:0">${esc(reason)}</p></div>`;
+    return;
+  }
+  boxEl.innerHTML=`<div class="box"><p class="rec" style="margin-bottom:6px">${esc(reason)}</p><p class="mute" style="margin-bottom:4px"><b>Fallback transcript:</b></p><p style="margin:0">${esc(scriptText)}</p></div>`;
+}
+
+const countWords=t=>(t.trim().match(/\b[\w’'-]+\b/g)||[]).length;
+
 function build(){
   const g=[],l=[];
   LV.forEach(v=>g.push(...sh(G.filter(q=>q[0]==v)).slice(0,3).map(q=>({t:"g",lv:v,q:q[1],o:q[2]}))));
-  ["A1","A2","B1","B2","C1"].forEach(v=>{const q=sh(Li.filter(x=>x[0]==v))[0];l.push({t:"l",lv:v,a:q[1],q:q[2],o:q[3]})});
-  steps=[...sh(g),...sh(l),{t:"s",p:SP[0]},{t:"s",p:SP[1]}];
+  ["A1","A2","B1","B2","C1"].forEach(v=>{
+    const q=sh(Li.filter(x=>x[0]==v))[0];
+    l.push({t:"l",lv:v,a:q[1],script:q[2],q:q[3],o:q[4]});
+  });
+  const wPrompt=sh(WR)[0];
+  steps=[...sh(g),...sh(l),{t:"w",p:wPrompt},{t:"s",p:SP[0]},{t:"s",p:SP[1]}];
   steps.forEach(s=>{if(s.o)s.o=sh(s.o.map((x,k)=>({x,c:k==0})))});
-  i=0;res={};LV.forEach(v=>res[v]=[0,0]);recs=[];ans=[];locked=false;
+  i=0;res={};LV.forEach(v=>res[v]=[0,0]);recs=[];ans=[];writingData={prompt:wPrompt,text:"",words:0};locked=false;
 }
 function intro(){
   app.innerHTML=`<div class="card"><h1>English placement test</h1>
   <p>This test finds your level on the CEFR scale, from A1 to C2.</p>
   <ul class="r"><li>You have <b>45 minutes</b> in total. The timer stays at the top of the screen.</li>
-  <li>Part 1: grammar and vocabulary. Part 2: listening, with two plays per audio. Part 3: speaking, with <b>two recordings only</b>.</li>
+  <li>Part 1: grammar and vocabulary. Part 2: listening, with two plays per audio.</li>
+  <li>Part 3: writing (minimum <b>140 words</b>). Part 4: speaking, with <b>two recordings only</b>.</li>
   <li>You cannot go back to a previous question. When time runs out, the test closes.</li>
-  <li>Use headphones, sit somewhere quiet, and allow the microphone when asked.</li><li>At the end, you send your results to the school by email.</li></ul>
+  <li>Use headphones, sit somewhere quiet, and allow the microphone when asked.</li></ul>
   <p><label for="nm"><b>Your full name</b></label><input id="nm" autocomplete="name" placeholder="Type your name"></p><button class="p" id="go" disabled>Start the test</button></div>`;
   $("#go").onclick=start;$("#nm").oninput=e=>$("#go").disabled=e.target.value.trim().length<2;
 }
 function start(){
-  stuName=$("#nm").value.trim();build();end=Date.now()+TOTAL;$("#hd").classList.add("on");
+  stuName=$("#nm").value.trim();getEnglishVoice();build();end=Date.now()+TOTAL;$("#hd").classList.add("on");
   tick=setInterval(upd,250);upd();show();
 }
 function upd(){
@@ -95,26 +161,92 @@ function upd(){
   t.classList.toggle("low",r<5*60000);
   if(r<=0&&!locked)finish(true);
 }
-function bar(){return `<div class="bar"><i style="width:${i/steps.length*100}%"></i></div><p class="mute">Question ${i+1} of ${steps.length} · ${steps[i].t=="g"?"Part 1: Grammar and vocabulary":steps[i].t=="l"?"Part 2: Listening":"Part 3: Speaking"}</p>`}
+function partLabel(t){
+  if(t=="g")return "Part 1: Grammar and vocabulary";
+  if(t=="l")return "Part 2: Listening";
+  if(t=="w")return "Part 3: Writing";
+  return "Part 4: Speaking";
+}
+function bar(){return `<div class="bar"><i style="width:${i/steps.length*100}%"></i></div><p class="mute">Question ${i+1} of ${steps.length} · ${partLabel(steps[i].t)}</p>`}
+
+function stopAudio(){
+  window.speechSynthesis&&speechSynthesis.cancel();
+  if(curAudio){curAudio.pause();curAudio=null}
+}
+
 function show(){
   if(locked)return;
   if(i>=steps.length)return finish(false);
-  const s=steps[i];window.speechSynthesis&&speechSynthesis.cancel();
+  const s=steps[i];stopAudio();
+  if(s.t=="w")return writeTask(s);
   if(s.t=="s")return speak(s);
   let plays=2,sel=-1;
-  app.innerHTML=`<div class="card">${bar()}${s.t=="l"?`<p><button id="pl"></button></p>`:""}<h2>${s.q}</h2><div id="ops"></div><div class="row"><button class="p" id="nx" disabled>Next question</button></div></div>`;
+  app.innerHTML=`<div class="card">${bar()}${s.t=="l"?`<p><button id="pl"></button></p><div id="fb"></div>`:""}<h2>${s.q}</h2><div id="ops"></div><div class="row"><button class="p" id="nx" disabled>Next question</button></div></div>`;
   $("#ops").innerHTML=s.o.map((o,k)=>`<button class="opt" data-k="${k}">${o.x}</button>`).join("");
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{sel=+b.dataset.k;document.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x==b));$("#nx").disabled=false});
-  $("#nx").onclick=()=>{if(locked)return;res[s.lv][1]++;ans[i]={x:s.o[sel].x,ok:s.o[sel].c};if(s.o[sel].c)res[s.lv][0]++;i++;show()};
+  $("#nx").onclick=()=>{if(locked)return;stopAudio();res[s.lv][1]++;ans[i]={x:s.o[sel].x,ok:s.o[sel].c};if(s.o[sel].c)res[s.lv][0]++;i++;show()};
   if(s.t=="l"){
-    const pl=$("#pl"),lab=()=>pl.textContent=plays?`▶ Play audio (${plays} left)`:"No plays left";lab();
-    if(!("speechSynthesis" in window)){pl.disabled=true;pl.textContent="Audio is not supported in this browser"}
-    pl.onclick=()=>{if(!plays||locked)return;plays--;pl.disabled=true;
-      const u=new SpeechSynthesisUtterance(s.a);u.lang="en-GB";u.rate=.92;
-      const v=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
-      u.onend=u.onerror=()=>{pl.disabled=!plays;lab()};speechSynthesis.speak(u);pl.textContent="Playing…"};
+    const pl=$("#pl"),fb=$("#fb"),lab=()=>pl.textContent=plays?`▶ Play audio (${plays} left)`:"No plays left";
+    lab();
+    const useFile=isAudioFile(s.a);
+    const initialVoice=!useFile?getEnglishVoice():null;
+
+    if(!useFile&&!initialVoice){
+      pl.disabled=true;
+      pl.textContent="English voice unavailable";
+      showEmergencyScript(fb,s.script,"No native English voice is installed on this device (PT-BR voice blocked).");
+    }
+
+    pl.onclick=()=>{
+      if(!plays||locked)return;
+      if(useFile){
+        plays--;pl.disabled=true;pl.textContent="Playing…";
+        curAudio=new Audio(s.a);
+        curAudio.onended=()=>{curAudio=null;pl.disabled=!plays;lab()};
+        curAudio.onerror=()=>{
+          curAudio=null;pl.disabled=!plays;lab();
+          showEmergencyScript(fb,s.script,`Audio file (${s.a}) could not be loaded.`);
+        };
+        curAudio.play().catch(()=>{
+          pl.disabled=!plays;lab();
+          showEmergencyScript(fb,s.script,"Audio playback was blocked by the browser.");
+        });
+      }else{
+        const v=getEnglishVoice();
+        if(!v||!/^en([-_]|$)/i.test(v.lang)){
+          pl.disabled=true;
+          pl.textContent="English voice unavailable";
+          showEmergencyScript(fb,s.script,"No native English voice is installed on this device (PT-BR voice blocked).");
+          return;
+        }
+        plays--;pl.disabled=true;pl.textContent="Playing…";
+        const u=new SpeechSynthesisUtterance(s.script);
+        u.lang=v.lang;u.voice=v;u.rate=0.95;u.pitch=1;
+        u.onend=u.onerror=()=>{pl.disabled=!plays;lab()};
+        speechSynthesis.speak(u);
+      }
+    };
   }
 }
+
+function writeTask(s){
+  app.innerHTML=`<div class="card">${bar()}<h2>${s.p}</h2>
+  <p class="mute">Write at least <b>${MIN_WORDS} words</b> in English. Do not use translation tools or copy-paste.</p>
+  <textarea id="wt" spellcheck="false" autocomplete="off" placeholder="Write your response here..."></textarea>
+  <div id="wc" class="wc">0 / ${MIN_WORDS} words</div>
+  <div class="row"><button class="p" id="nx" disabled>Next</button></div></div>`;
+  const wt=$("#wt"),wc=$("#wc"),nx=$("#nx");
+  wt.onpaste=e=>e.preventDefault();
+  wt.oninput=()=>{
+    const txt=wt.value,w=countWords(txt);
+    writingData={prompt:s.p,text:txt.trim(),words:w};
+    wc.textContent=`${w} / ${MIN_WORDS} words`;
+    wc.classList.toggle("ok",w>=MIN_WORDS);
+    nx.disabled=w<MIN_WORDS;
+  };
+  nx.onclick=()=>{if(locked)return;i++;show()};
+}
+
 function speak(s){
   const used=recs.length;let done=false,timer;
   app.innerHTML=`<div class="card">${bar()}<h2>${s.p}</h2><p class="mute">Answer in English for up to 60 seconds. You can record only once for this question. Recordings used: ${used} of 2.</p>
@@ -137,27 +269,51 @@ function speak(s){
     mr.start();timer=setTimeout(stop,60000);
   };
 }
-function report(){let ok=0,tot=0;const L=steps.map((s,k)=>{if(!s.o)return"";const a=ans[k];tot++;if(a&&a.ok)ok++;return (k+1)+". ["+s.lv+"] "+(s.t=="l"?"(Listening) ":"")+s.q+"\n   Student: "+(a?a.x:"(no answer)")+" | Key: "+s.o.find(o=>o.c).x+" | "+(a&&a.ok?"correct":"wrong")}).filter(Boolean);
-return ["PLACEMENT TEST RESULT","Student: "+stuName,"Estimated level: "+level(),"Score: "+ok+" of "+tot,LV.map(v=>v+": "+res[v][0]+"/"+res[v][1]).join("  "),"Speaking: "+recs.length+" recording(s) made (audio is not attached)","","ANSWER KEY AND STUDENT ANSWERS",...L].join("\n")}
+
+function report(){
+  let ok=0,tot=0;
+  const L=steps.map((s,k)=>{if(!s.o)return"";const a=ans[k];tot++;if(a&&a.ok)ok++;return (k+1)+". ["+s.lv+"] "+(s.t=="l"?"(Listening) ":"")+s.q+"\n   Student: "+(a?a.x:"(no answer)")+" | Key: "+s.o.find(o=>o.c).x+" | "+(a&&a.ok?"correct":"wrong")}).filter(Boolean);
+  return [
+    "PLACEMENT TEST RESULT",
+    "Student: "+stuName,
+    "Estimated level (objective): "+level(),
+    "Score: "+ok+" of "+tot,
+    LV.map(v=>v+": "+res[v][0]+"/"+res[v][1]).join("  "),
+    "Writing: "+writingData.words+" words",
+    "Speaking: "+recs.length+" recording(s) made",
+    "",
+    "WRITING TASK",
+    "Prompt: "+writingData.prompt,
+    "Response ("+writingData.words+" words):",
+    writingData.text||"(no text written)",
+    "",
+    "ANSWER KEY AND STUDENT ANSWERS",
+    ...L
+  ].join("\n");
+}
+
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]);f.readAsDataURL(b)});
 async function send(timeUp){const st=$("#sd");if(!st)return;
 if(!ENDPOINT){st.textContent="Automatic delivery is not set up on this page.";return}
-st.textContent="Sending your results and recordings...";
+st.textContent="Sending your results, writing, and recordings...";
 try{const items=[];let ok=0;
-steps.forEach((s,k)=>{if(!s.o)return;const a=ans[k];if(a&&a.ok)ok++;items.push({n:k+1,lv:s.lv,part:s.t=="l"?"Listening":"Grammar",q:s.q+(s.t=="l"?" [audio: "+s.a+"]":""),student:a?a.x:"(no answer)",key:s.o.find(o=>o.c).x,ok:!!(a&&a.ok)})});
+steps.forEach((s,k)=>{if(!s.o)return;const a=ans[k];if(a&&a.ok)ok++;items.push({n:k+1,lv:s.lv,part:s.t=="l"?"Listening":"Grammar",q:s.q+(s.t=="l"?" ["+s.a+": "+s.script+"]":""),student:a?a.x:"(no answer)",key:s.o.find(o=>o.c).x,ok:!!(a&&a.ok)})});
 const audio=[];for(const [k,r] of recs.entries())audio.push({n:"recording-"+(k+1),mime:r.blob.type,prompt:r.p,data:await b64(r.blob)});
-await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:stuName,level:level(),timeUp:!!timeUp,score:ok+"/"+items.length,perLevel:LV.map(v=>v+": "+res[v][0]+"/"+res[v][1]).join("  "),report:report(),items,audio})});
+await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:stuName,level:level(),timeUp:!!timeUp,score:ok+"/"+items.length,perLevel:LV.map(v=>v+": "+res[v][0]+"/"+res[v][1]).join("  "),writing:writingData,report:report(),items,audio})});
 st.textContent="Submitted. Your results and recordings were sent to the school. You can close this page."}
 catch(e){st.innerHTML='Sending failed. <button id="rt">Try again</button>';$("#rt").onclick=()=>send(timeUp)}}
+
 function bindMail(){$("#em").onclick=()=>{const a=document.createElement("a");a.href="mailto:"+TO+"?subject="+encodeURIComponent("Placement test: "+stuName+" ("+level()+")")+"&body="+encodeURIComponent(report());a.target="_blank";document.body.appendChild(a);a.click();a.remove()};
 $("#cp").onclick=async()=>{const b=$("#cp");try{await navigator.clipboard.writeText(report());b.textContent="Copied"}catch(e){b.textContent="Copy not available"}}}
+
 function level(){
   let lv="Below A1";
   for(const v of LV){const [c,t]=res[v];if(t&&c/t>=.5)lv=v;else break}
   return lv;
 }
+
 function finish(timeUp){
-  locked=true;clearInterval(tick);window.speechSynthesis&&speechSynthesis.cancel();
+  locked=true;clearInterval(tick);stopAudio();
   if(mr&&mr.state=="recording")mr.stop();
   $("#timer").textContent=timeUp?"00:00":$("#timer").textContent;
   const rows=LV.map(v=>`<tr><td>${v}</td><td>${res[v][0]} of ${res[v][1]} correct</td></tr>`).join("");
@@ -165,7 +321,9 @@ function finish(timeUp){
   <p>${timeUp?"The 45 minutes are over, so the test is closed. Unanswered questions count as incorrect.":"Thank you. Here is your result."}</p>
   <p class="mute">Estimated level from grammar and listening</p><div class="lvl">${level()}</div>
   <table>${rows}</table>
-  <p class="mute">Your speaking answers are marked by a teacher, who may adjust this level.</p>
+  <p class="mute">Your writing and speaking answers are marked by a teacher, who may adjust this level.</p>
+  <p><b>Writing (${writingData.words} words)</b><br><span class="mute">${writingData.prompt}</span></p>
+  <div class="box">${esc(writingData.text||"No text written.")}</div>
   ${recs.map((r,k)=>`<p><b>Recording ${k+1}</b><br><span class="mute">${r.p}</span></p><audio controls src="${r.url}"></audio>`).join("")||"<p class='mute'>No speaking recordings were made.</p>"}
   <h2>Sending to the school</h2><p id="sd"></p><p class="mute">If the automatic delivery fails, use the buttons below.</p><div class="row"><button class="p" id="em">Email my results</button><button id="cp">Copy report</button></div></div>`;bindMail();setTimeout(()=>send(timeUp),1500)},timeUp?300:0);
 }
