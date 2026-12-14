@@ -325,7 +325,7 @@ function finish(timeUp){
   <p><b>Writing (${writingData.words} words)</b><br><span class="mute">${writingData.prompt}</span></p>
   <div class="box">${esc(writingData.text||"No text written.")}</div>
   ${recs.map((r,k)=>`<p><b>Recording ${k+1}</b><br><span class="mute">${r.p}</span></p><audio controls src="${r.url}"></audio>`).join("")||"<p class='mute'>No speaking recordings were made.</p>"}
-  <h2>Sending to the school</h2><p id="sd"></p><p class="mute">If the automatic delivery fails, use the buttons below.</p><div class="row"><button class="p" id="em">Email my results</button><button id="cp">Copy report</button></div></div>`;bindMail();setTimeout(()=>send(timeUp),1500)},timeUp?300:0);
+  <h2>Sending to the school</h2>
 }
 intro();
 </script>
